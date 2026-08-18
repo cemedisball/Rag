@@ -1,0 +1,56 @@
+
+services:
+  postgres:
+    image: ankane/pgvector:latest
+    container_name: my-pgvector
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: my-qdrant
+    restart : always
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: my-ollama
+    restart : always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+  app:
+    build: .
+    container_name: rage-app
+    depends_on:
+      - postgres
+      - qdrant
+      - ollama
+    ports:
+      - "8501:8501"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      QDRANT_HOST: qdrant
+      OLLAMA_HOST: ollama
+    volumes:
+      - .:/app
+
+volumes:
+  pg_data:
+  qdrant_storage:
+  ollama_models:

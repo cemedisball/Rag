@@ -1,0 +1,8 @@
+streamlit
+psycopg2-binary
+python-dotenv
+sentence-transformers
+qdrant-client
+pdfplumber
+requests
+pymupdf
